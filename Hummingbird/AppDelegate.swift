@@ -11,7 +11,7 @@ import os
 import UserNotifications
 
 
-@NSApplicationMain
+@main
 class AppDelegate: NSObject, NSApplicationDelegate {
 
     @IBOutlet weak var statusMenu: NSMenu!

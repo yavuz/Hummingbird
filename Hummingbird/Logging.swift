@@ -19,17 +19,15 @@ enum LogLevel: String {
 
 
 private func _log(_ level: LogLevel = .default, _ message: StaticString, _ args: CVarArg...) {
-    if #available(OSX 10.14, *) {
-        let type: OSLogType
-        switch level {
-            case .default: type = .default
-            case .debug: type = .debug
-            case .info: type = .info
-            case .error: type = .error
-            case .fault: type = .fault
-        }
-        os_log(type, message, args)
+    let type: OSLogType
+    switch level {
+        case .default: type = .default
+        case .debug: type = .debug
+        case .info: type = .info
+        case .error: type = .error
+        case .fault: type = .fault
     }
+    os_log(type, message, args)
 }
 
 

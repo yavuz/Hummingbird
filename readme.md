@@ -22,7 +22,7 @@ brew tap finestructure/Hummingbird
 brew install finestructure/hummingbird/hummingbird
 ```
 
-Hummingbird has been tested on macOS 10.14 Mojave and 10.15 Catalina but it should run on earlier macOS versions as well (macOS 10.11 or higher).
+Hummingbird requires macOS 13 (Ventura) or later. It has been tested on recent macOS releases including Apple Silicon Macs.
 
 ## Usage
 
@@ -30,11 +30,11 @@ Hummingbird has been tested on macOS 10.14 Mojave and 10.15 Catalina but it shou
 
     <img src="assets/docs/menu-expanded.png" width="320">
 
-- However, on first use you will need to grant permissions for Accessibility Access. This is required so Hummingbird can move and resize windows. You will see an alert directing you to System Preferences:
+- However, on first use you will need to grant permissions for Accessibility Access. This is required so Hummingbird can move and resize windows. You will see an alert directing you to System Settings:
 
     <img src="assets/docs/accessibility-alert.png" width="573">
 
-- In System Preferences / Security & Privacy / Privacy, please authenticate and make sure the entry for "Hummingbird" under "Accessibility" is checked as indicated below.
+- In System Settings → Privacy & Security → Accessibility, please authenticate and make sure the entry for "Hummingbird" under "Accessibility" is checked as indicated below.
 
     <img src="assets/docs/sytem-preferences-accessibility.png" width="780">
 

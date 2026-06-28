@@ -15,16 +15,16 @@ func showAccessibilityAlert() {
     alert.informativeText = """
     Hummingbird requires Accessibility permissions in order to be able to move and resize windows for you.
 
-    You can grant Accessibility permissions in "System Preferences" → "Security & Privacy" → "Privacy" → "Accessibility".
+    You can grant Accessibility permissions in "System Settings" → "Privacy & Security" → "Accessibility".
 
     Click "Help" for more information.
 
     """
-    alert.addButton(withTitle: "Open System Preferences")
+    alert.addButton(withTitle: "Open System Settings")
     alert.addButton(withTitle: "Help")
     switch alert.runModal() {
     case .alertFirstButtonReturn:
-        NSWorkspace.shared.open(Links.securitySystemPreferences)
+        NSWorkspace.shared.open(Links.accessibilitySettings)
     case .alertSecondButtonReturn:
         NSWorkspace.shared.open(Links.hummingbirdAccessibility)
     default:

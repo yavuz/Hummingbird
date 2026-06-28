@@ -27,7 +27,9 @@ struct Links {
     static let retrieveLicenseKey = URL(string: "mailto:%22Hummingbird%20Help%22%3csas+hb-help@finestructure.co%3e?subject=Lost%20license%20key&body=I've%20lost%20my%20license%20key%20%F0%9F%98%9E.%20Could%20you%20please%20send%20it%20again%3F"
     )!
 
-    static let securitySystemPreferences = URL(fileURLWithPath: "/System/Library/PreferencePanes/Security.prefPane/")
+    static let accessibilitySettings = URL(
+        string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"
+    )!
 
     static func gumroadTip(size: TipSize) -> URL {
         URL(string: "https://gum.co/hb-tip-\(size.rawValue)?wanted=true")!
