@@ -14,6 +14,7 @@ class Tracker {
     // constants to throttle moving and resizing
     static let moveFilterInterval = 0.01
     static let resizeFilterInterval = 0.02
+    static let minimumWindowSize = CGSize(width: 50, height: 50)
 
     static var shared: Tracker? = nil
 
@@ -95,14 +96,24 @@ class Tracker {
             // .moving -> X
             case (.moving, .moving):
                 move(delta: event.mouseDelta)
-            case (.moving, .idle),
-                 (.moving, .resizing):
-                break
+            case (.moving, .idle):
+                trackingInfo.origin += event.mouseDelta
+                flushMove()
+                endTracking()
+            case (.moving, .resizing):
+                trackingInfo.origin += event.mouseDelta
+                flushMove()
+                startTracking(at: event.location)
+                absortEvent = true
 
             // .resizing -> X
             case (.resizing, .idle):
-                break
+                applyResizeDelta(event.mouseDelta)
+                flushResize()
+                endTracking()
             case (.resizing, .moving):
+                applyResizeDelta(event.mouseDelta)
+                flushResize()
                 startTracking(at: event.location)
                 absortEvent = true
             case (.resizing, .resizing):
@@ -145,7 +156,7 @@ class Tracker {
 
 
     private func move(delta: Delta) {
-        guard let window = trackingInfo.window else {
+        guard trackingInfo.window != nil else {
             log(.debug, "No window!")
             return
         }
@@ -154,17 +165,25 @@ class Tracker {
 
         guard (CACurrentMediaTime() - trackingInfo.time) > Tracker.moveFilterInterval else { return }
 
-        window.origin = trackingInfo.origin
-        trackingInfo.time = CACurrentMediaTime()
+        flushMove()
     }
 
 
     private func resize(delta: Delta) {
-        guard let window = trackingInfo.window else {
+        guard trackingInfo.window != nil else {
             log(.debug, "No window!")
             return
         }
 
+        applyResizeDelta(delta)
+
+        guard (CACurrentMediaTime() - trackingInfo.time) > Tracker.resizeFilterInterval else { return }
+
+        flushResize()
+    }
+
+
+    private func applyResizeDelta(_ delta: Delta) {
         switch trackingInfo.corner {
             case .topLeft:
                 trackingInfo.origin += delta
@@ -179,7 +198,47 @@ class Tracker {
                 trackingInfo.size += Delta(dx: -delta.dx, dy: delta.dy)
         }
 
-        guard (CACurrentMediaTime() - trackingInfo.time) > Tracker.resizeFilterInterval else { return }
+        clampTrackingSize()
+    }
+
+
+    private func clampTrackingSize() {
+        let minSize = Tracker.minimumWindowSize
+
+        if trackingInfo.size.width < minSize.width {
+            let deficit = minSize.width - trackingInfo.size.width
+            switch trackingInfo.corner {
+                case .topLeft, .bottomLeft:
+                    trackingInfo.origin.x -= deficit
+                case .topRight, .bottomRight:
+                    break
+            }
+            trackingInfo.size.width = minSize.width
+        }
+
+        if trackingInfo.size.height < minSize.height {
+            let deficit = minSize.height - trackingInfo.size.height
+            switch trackingInfo.corner {
+                case .topLeft, .topRight:
+                    trackingInfo.origin.y -= deficit
+                case .bottomLeft, .bottomRight:
+                    break
+            }
+            trackingInfo.size.height = minSize.height
+        }
+    }
+
+
+    private func flushMove() {
+        guard let window = trackingInfo.window else { return }
+
+        window.origin = trackingInfo.origin
+        trackingInfo.time = CACurrentMediaTime()
+    }
+
+
+    private func flushResize() {
+        guard let window = trackingInfo.window else { return }
 
         switch trackingInfo.corner {
             case .topLeft, .topRight, .bottomLeft:
@@ -190,6 +249,15 @@ class Tracker {
         }
 
         trackingInfo.time = CACurrentMediaTime()
+    }
+
+
+    private func endTracking() {
+        trackingInfo.window = nil
+        trackingInfo.origin = .zero
+        trackingInfo.size = .zero
+        trackingInfo.corner = .bottomRight
+        trackingInfo.time = 0
     }
 
 }
